@@ -1,0 +1,135 @@
+<style>
+.signature-container * {
+  box-sizing: border-box;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.signature-container {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.sig-field {
+  margin-bottom: 15px;
+}
+
+.sig-field label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.sig-field input {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+#signaturePreview {
+  border: 1px solid #ddd;
+  padding: 20px;
+  margin-top: 20px;
+  background: #fafafa;
+  overflow-x: auto;
+}
+
+.copy-buttons button {
+  margin-right: 10px;
+  padding: 10px 16px;
+  border: none;
+  background: #333;
+  color: white;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.copy-buttons button:hover {
+  background: #111;
+}
+</style>
+
+<div class="signature-container">
+  <h2>Email Signature Generator</h2>
+
+  <div class="sig-field">
+    <label>Full Name</label>
+    <input id="fullName" placeholder="John Doe" />
+  </div>
+
+  <div class="sig-field">
+    <label>Job Title</label>
+    <input id="title" placeholder="Director" />
+  </div>
+
+  <hr />
+
+  <h3>Preview</h3>
+  <div id="signaturePreview"></div>
+
+  <div class="copy-buttons">
+    <button onclick="copyHtml()">Copy Signature (HTML)</button>
+    <button onclick="copyRawHtml()">Copy Raw HTML</button>
+  </div>
+</div>
+
+<script>
+// Logo URL and fixed hyperlink
+const LOGO_URL = "https://woww.co.za/wp-content/uploads/2018/12/woww-webdesign-logo-colour.png";
+const LOGO_LINK = "https://woww.co.za";
+
+document.querySelectorAll("#fullName, #title").forEach((el) => {
+  el.addEventListener("input", updatePreview);
+});
+
+function escapeHtml(str) {
+  if (!str) return "";
+  return str.replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+}
+
+function buildSignatureHtml() {
+  const fullName = escapeHtml(document.getElementById("fullName").value);
+  const title = escapeHtml(document.getElementById("title").value);
+
+  // Logo is wrapped in fixed link
+  const logoHtml = `<a href="${LOGO_LINK}" target="_blank">
+                      <img src="${LOGO_URL}" width="140" style="display:block; width:140px; height:auto;">
+                    </a>`;
+
+  return `
+<table cellpadding="0" cellspacing="0" border="0" style="font-family:Arial;">
+  <tr>
+    <td style="padding-right:12px; border-right:4px solid #cc0000;">
+      ${logoHtml}
+    </td>
+    <td style="padding-left:12px; vertical-align:middle;">
+      <div style="font-size:16px; font-weight:bold; color:#111;">${fullName}</div>
+      <div style="font-size:13px; color:#555;">${title}</div>
+    </td>
+  </tr>
+</table>`;
+}
+
+function updatePreview() {
+  document.getElementById("signaturePreview").innerHTML = buildSignatureHtml();
+}
+
+function copyHtml() {
+  const html = buildSignatureHtml();
+  navigator.clipboard.write([
+    new ClipboardItem({
+      "text/html": new Blob([html], { type: "text/html" })
+    })
+  ]).then(() => alert("Signature copied as HTML!"));
+}
+
+function copyRawHtml() {
+  const html = buildSignatureHtml();
+  navigator.clipboard.writeText(html)
+    .then(() => alert("Raw HTML copied!"));
+}
+
+updatePreview();
+</script>
