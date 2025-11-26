@@ -1,0 +1,188 @@
+<style>
+.signature-container * {
+  box-sizing: border-box;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.signature-container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.sig-field {
+  margin-bottom: 15px;
+}
+
+.sig-field label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.sig-field input {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+#signaturePreview {
+  border: 1px solid #ddd;
+  padding: 20px;
+  margin-top: 20px;
+  background: #fafafa;
+}
+
+.copy-buttons button {
+  margin-right: 10px;
+  padding: 10px 16px;
+  border: none;
+  background: #333;
+  color: white;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.copy-buttons button:hover {
+  background: #111;
+}
+</style>
+
+<div class="signature-container">
+  <h2>Email Signature Generator V1</h2>
+
+  <!-- FORM -->
+  <div class="sig-field">
+    <label>Full Name</label>
+    <input id="fullName" placeholder="John Doe" />
+  </div>
+
+  <div class="sig-field">
+    <label>Title</label>
+    <input id="title" placeholder="Director" />
+  </div>
+
+  <div class="sig-field">
+    <label>Phone</label>
+    <input id="phone" placeholder="+27 00 000 0000" />
+  </div>
+
+  <div class="sig-field">
+    <label>Email</label>
+    <input id="email" placeholder="name@example.com" />
+  </div>
+
+  <div class="sig-field">
+    <label>Website</label>
+    <input id="website" placeholder="https://example.com" />
+  </div>
+
+  <div class="sig-field">
+    <label>Address (optional)</label>
+    <input id="address" placeholder="Cape Town, South Africa" />
+  </div>
+
+  <div class="sig-field">
+    <label>Logo (optional)</label>
+    <input type="file" id="logoUpload" accept="image/*" />
+  </div>
+
+  <hr />
+
+  <h3>Preview</h3>
+  <div id="signaturePreview"></div>
+
+  <div class="copy-buttons">
+    <button onclick="copyHtml()">Copy Signature (HTML)</button>
+    <button onclick="copyRawHtml()">Copy Raw HTML</button>
+  </div>
+</div>
+
+<script>
+let logoDataUrl = "";
+
+document.querySelectorAll(
+  "#fullName, #title, #phone, #email, #website, #address"
+).forEach((el) => {
+  el.addEventListener("input", updatePreview);
+});
+
+document.getElementById("logoUpload").addEventListener("change", function (e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    logoDataUrl = reader.result;
+    updatePreview();
+  };
+  reader.readAsDataURL(file);
+});
+
+function escapeHtml(str) {
+  if (!str) return "";
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function buildSignatureHtml() {
+  const fullName = escapeHtml(document.getElementById("fullName").value);
+  const title = escapeHtml(document.getElementById("title").value);
+  const phone = escapeHtml(document.getElementById("phone").value);
+  const email = escapeHtml(document.getElementById("email").value);
+  const website = escapeHtml(document.getElementById("website").value);
+  const address = escapeHtml(document.getElementById("address").value);
+
+  const logoHtml = logoDataUrl
+    ? `<td style="padding-right:12px; vertical-align:top;">
+         <img src="${logoDataUrl}" style="max-width:120px; height:auto;" />
+       </td>`
+    : "";
+
+  return `
+<table cellpadding="0" cellspacing="0" style="font-family:Arial; color:#111;">
+  <tr>
+    ${logoHtml}
+    <td>
+      <div style="font-size:16px; font-weight:bold;">${fullName}</div>
+      <div style="font-size:13px; color:#555;">${title}</div>
+      <div style="font-size:13px; margin-top:6px;">
+        ${phone ? `Phone: <a href="tel:${phone}" style="color:#111;">${phone}</a><br>` : ""}
+        ${email ? `Email: <a href="mailto:${email}" style="color:#111;">${email}</a><br>` : ""}
+        ${website ? `Web: <a href="${website}" style="color:#111;">${website}</a>` : ""}
+      </div>
+      ${
+        address
+          ? `<div style="font-size:12px; color:#777; margin-top:6px;">${address}</div>`
+          : ""
+      }
+    </td>
+  </tr>
+</table>
+`;
+}
+
+function updatePreview() {
+  document.getElementById("signaturePreview").innerHTML = buildSignatureHtml();
+}
+
+function copyHtml() {
+  const html = buildSignatureHtml();
+  navigator.clipboard.write([
+    new ClipboardItem({
+      "text/html": new Blob([html], { type: "text/html" })
+    })
+  ]).then(() => alert("Signature copied as HTML!"));
+}
+
+function copyRawHtml() {
+  const html = buildSignatureHtml();
+  navigator.clipboard
+    .writeText(html)
+    .then(() => alert("Raw HTML copied!"));
+}
+
+updatePreview();
+</script>
